@@ -2,11 +2,12 @@
 const SERVER_HOST = 'unscorified-kaia-homelessly.ngrok-free.dev'; 
 const currentUrl = window.location.href;
 
+// Create the Status Banner
 const statusBanner = document.createElement('div');
-statusBanner.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:10px; z-index:9999999; background-color:orange; transition: background-color 0.3s;';
+statusBanner.id = 'senior-guard-banner';
+statusBanner.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:8px; z-index:2147483647; background-color:orange; transition: all 0.5s ease;';
 
 const startGuard = () => {
-    // If the body exists already, inject. If not, watch for it.
     if (document.body) {
         document.body.appendChild(statusBanner);
         initScan();
@@ -23,12 +24,12 @@ const startGuard = () => {
 };
 
 const initScan = () => {
-    if (currentUrl.includes(SERVER_HOST) || currentUrl.includes('localhost')) {
-        statusBanner.style.backgroundColor = '#007bff';
+    // 🛑 Avoid scanning the Dashboard or ngrok itself
+    if (currentUrl.includes(SERVER_HOST) || currentUrl.includes('localhost') || currentUrl.includes('127.0.0.1')) {
+        statusBanner.style.backgroundColor = '#007bff'; // Management Blue
         return;
     }
 
-    // Run the scan once the page content is actually there
     const runScan = () => {
         const payload = {
             url: currentUrl,
@@ -36,16 +37,31 @@ const initScan = () => {
         };
 
         chrome.runtime.sendMessage({ action: "scanPage", payload: payload }, (response) => {
-            if (chrome.runtime.lastError) {
+            // Handle Connection/Server Errors
+            if (chrome.runtime.lastError || !response || response.action === 'ERROR') {
+                console.error("Guard: Connection lost or Brain error");
                 statusBanner.style.backgroundColor = 'black'; 
                 return;
             }
 
-            if (response && response.action === 'BLOCK') {
+            // Handle the Block Decision
+            if (response.action === 'BLOCK') {
                 statusBanner.style.backgroundColor = 'red';
-                window.location.href = `https://${SERVER_HOST}/blocked?domain=${window.location.hostname}&category=${encodeURIComponent(response.category)}`;
+                console.log("SHIELD ACTIVE: Blocking Page");
+                
+                const blockUrl = `http://localhost:8000/blocked.php?domain=${window.location.hostname}&category=${encodeURIComponent(response.category || 'Manual')}`;
+                
+                // Use replace to prevent back-button loops
+                window.location.replace(blockUrl);
+
             } else {
-                statusBanner.style.backgroundColor = '#39ff14';
+                // Handle the Allow Decision
+                statusBanner.style.backgroundColor = '#39ff14'; // Safe Green
+                // Hide banner after 3 seconds to keep it clean
+                setTimeout(() => { 
+                    statusBanner.style.height = '0px'; 
+                    statusBanner.style.opacity = '0';
+                }, 3000);
             }
         });
     };

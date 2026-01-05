@@ -3,7 +3,7 @@ const SERVER_URL = 'https://unscorified-kaia-homelessly.ngrok-free.dev/api/scan'
 
 console.log("Senior Guard Background: Online & Persistent");
 
-// Keeps track of activity in the background console
+// Optional: Heartbeat to keep the service worker from sleeping
 setInterval(() => {
     console.log("Guard Heartbeat: " + new Date().toLocaleTimeString());
 }, 30000); 
@@ -18,15 +18,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             },
             body: JSON.stringify(message.payload)
         })
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) throw new Error(`Server returned ${response.status}`);
+            return response.json();
+        })
         .then(data => {
             console.log("Scan Result for", message.payload.url, ":", data.action);
-            sendResponse(data);
+            sendResponse(data); 
         })
         .catch(error => {
-            console.error('Network Error:', error);
-            sendResponse({ action: 'ERROR' });
+            console.error('Final Guard Error:', error.message);
+            sendResponse({ action: 'ERROR', error: error.message });
         });
+        
+        // 🚨 CRITICAL: This MUST be here to handle the asynchronous fetch
         return true; 
     }
 });
