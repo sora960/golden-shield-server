@@ -1,0 +1,10 @@
+node_modules/
+system.db
+api_debug.log
+.env
+# If you want to keep the extension separate, uncomment the next line:
+# extension/
+node_modules/
+chrome_temp/
+system.db
+system_dump.sql

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Full Browsing History</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        .header { display: flex; justify-content: space-between; align-items: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #6c757d; color: white; }
+        .safe { color: green; }
+        .blocked { color: red; font-weight: bold; }
+        .btn { padding: 10px 15px; text-decoration: none; border-radius: 5px; color: white; border: none; cursor: pointer;}
+        .btn-back { background-color: #007bff; }
+        .btn-clear { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Browsing History Log</h1>
+        <div>
+            <a href="/admin" class="btn btn-back">← Back to Dashboard</a>
+            
+            <form action="/api/history/clear" method="POST" style="display:inline;">
+                <button type="submit" class="btn btn-clear" onclick="return confirm('Are you sure you want to delete all history?');">
+                    Clear History
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>Domain</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (history.length > 0) { %>
+                <% history.forEach(function(entry) { %>
+                    <tr>
+                        <td><%= entry.timestamp %></td>
+                        <td><%= entry.domain %></td>
+                        <td class="<%= (entry.status && entry.status.includes('Blocked')) ? 'blocked' : 'safe' %>">
+                            <%= entry.status || 'Visited' %>
+                        </td>
+                    </tr>
+                <% }); %>
+            <% } else { %>
+                <tr>
+                    <td colspan="3">No history recorded yet.</td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+</body>
+</html>

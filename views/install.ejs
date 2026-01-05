@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Install Senior Guard</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; text-align: center; padding: 20px; background: #f0f2f5; color: #333; }
+        .card { background: white; max-width: 450px; margin: 40px auto; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h1 { margin-bottom: 10px; color: #1a73e8; }
+        p { color: #666; margin-bottom: 30px; }
+        .btn { display: block; width: 100%; padding: 15px 0; color: white; text-decoration: none; border-radius: 8px; font-size: 18px; font-weight: bold; transition: 0.2s; box-sizing: border-box; margin-bottom: 12px; }
+        .btn-kiwi { background: #00d1b2; } /* Teal for Kiwi */
+        .btn-chrome { background: #4285f4; } /* Blue for Chrome */
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .instructions { text-align: left; background: #e8f0fe; padding: 15px; border-radius: 8px; margin-top: 25px; border: 1px solid #d2e3fc; }
+        .step { margin: 8px 0; font-size: 14px; line-height: 1.4; }
+        .tag { font-size: 10px; background: #eee; padding: 2px 6px; border-radius: 4px; vertical-align: middle; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🛡️ Senior Guard</h1>
+        <p>Security & Threat Monitor</p>
+
+        <a href="/guard-chrome.zip" class="btn btn-chrome" id="chromeBtn" download>
+            💻 Download for Chrome <span class="tag">V3</span>
+        </a>
+
+        <a href="/guard.zip" class="btn btn-kiwi" id="kiwiBtn" download>
+            📱 Download for Kiwi <span class="tag">V2</span>
+        </a>
+
+        <div class="instructions" id="guide">Detecting your device...</div>
+    </div>
+
+    <script>
+        const guide = document.getElementById('guide');
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        if (isMobile) {
+            guide.innerHTML = `
+                <strong>📱 Mobile Setup (Kiwi Browser):</strong>
+                <p class="step">1. Use the <b>Green Button</b> to download <em>guard.zip</em>.</p>
+                <p class="step">2. Open Kiwi Browser &rarr; <b>3 dots</b> &rarr; <b>Extensions</b>.</p>
+                <p class="step">3. Turn on <b>Developer mode</b>.</p>
+                <p class="step">4. Tap <b>+(from .zip)</b> and select the downloaded file.</p>
+            `;
+            // Highlight mobile button
+            document.getElementById('chromeBtn').style.opacity = '0.5';
+        } else {
+            guide.innerHTML = `
+                <strong>💻 Desktop Setup (Chrome/Edge):</strong>
+                <p class="step">1. Use the <b>Blue Button</b> to download <em>guard-chrome.zip</em>.</p>
+                <p class="step">2. Unzip the file into a folder on your computer.</p>
+                <p class="step">3. Go to <b>chrome://extensions</b> and enable <b>Developer mode</b>.</p>
+                <p class="step">4. Click <b>Load Unpacked</b> and select the unzipped folder.</p>
+            `;
+            // Highlight desktop button
+            document.getElementById('kiwiBtn').style.opacity = '0.5';
+        }
+    </script>
+</body>
+</html>

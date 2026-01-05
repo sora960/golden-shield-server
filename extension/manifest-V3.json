@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Senior Guard (Robust V3)",
+  "version": "3.0",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": [
+    "<all_urls>",
+    "https://unscorified-kaia-homelessly.ngrok-free.dev/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

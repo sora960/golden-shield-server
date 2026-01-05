@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="10"> <title>Admin Dashboard - Threat Monitor</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #f8f9fa; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* Header & Search */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .search-box { padding: 10px; width: 300px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+
+        /* Tables */
+        h2 { border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-top: 40px; color: #444; }
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #343a40; color: white; text-transform: uppercase; font-size: 14px; }
+        tr:hover { background-color: #f1f1f1; }
+
+        /* Status Colors */
+        .status-blocked { color: #dc3545; font-weight: bold; background-color: #ffe6e6; padding: 5px 10px; border-radius: 4px; font-size: 12px; }
+        .status-safe { color: #28a745; font-weight: bold; background-color: #e6fffa; padding: 5px 10px; border-radius: 4px; font-size: 12px; }
+        
+        /* Buttons */
+        button { cursor: pointer; border: none; padding: 6px 12px; border-radius: 4px; font-size: 13px; transition: 0.2s; }
+        .btn-black { background-color: #343a40; color: white; }
+        .btn-green { background-color: #28a745; color: white; }
+        .btn-red { background-color: #dc3545; color: white; }
+        button:hover { opacity: 0.8; }
+        
+        .empty-msg { text-align: center; color: #888; padding: 20px; font-style: italic; }
+    </style>
+    
+    <script>
+        // Simple Client-Side Search Function
+        function filterTables() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toUpperCase();
+            const rows = document.querySelectorAll("table tbody tr");
+
+            rows.forEach(row => {
+                const text = row.innerText.toUpperCase();
+                row.style.display = text.includes(filter) ? "" : "none";
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>🛡️ System Overview</h1>
+                <p>Real-time threat monitoring and access control.</p>
+            </div>
+            <input type="text" id="searchInput" class="search-box" onkeyup="filterTables()" placeholder="🔍 Search domains, categories...">
+        </div>
+
+        <h2>🚨 New Activity (Unresolved)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Domain</th>
+                    <th>Category (Editable)</th>
+                    <th>Status</th>
+                    <th>Quick Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (logs.length > 0) { %>
+                    <% logs.forEach(function(log) { %>
+                        <tr>
+                            <td><%= log.timestamp %></td>
+                            <td><strong><%= log.domain %></strong></td>
+                            
+                            <td>
+                                <form action="/api/update-category" method="POST">
+                                    <input type="hidden" name="id" value="<%= log.id %>">
+                                    <select name="new_category" onchange="this.form.submit()" style="padding: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                                        <option value="<%= log.category %>" selected disabled><%= log.category %></option>
+                                        <option value="Adult Content">Adult Content</option>
+                                        <option value="Potential Scam">Potential Scam</option>
+                                        <option value="Phishing">Phishing</option>
+                                        <option value="Malware">Malware</option>
+                                        <option value="Safe">Safe (False Positive)</option>
+                                    </select>
+                                </form>
+                            </td>
+
+                            <td><span class="status-blocked">🛑 BLOCKED</span></td>
+
+                            <td>
+                                <form action="/api/blacklist" method="POST" style="display:inline;">
+                                    <input type="hidden" name="domain" value="<%= log.domain %>">
+                                    <input type="hidden" name="category" value="<%= log.category %>">
+                                    <button type="submit" class="btn-black" title="Permanently Block">Blacklist</button>
+                                </form>
+
+                                <form action="/api/whitelist" method="POST" style="display:inline;">
+                                    <input type="hidden" name="domain" value="<%= log.domain %>">
+                                    <button type="submit" class="btn-green" title="Mark as Safe">Whitelist</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }); %>
+                <% } else { %>
+                    <tr><td colspan="5" class="empty-msg">All clear. No recent threats detected.</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+            <div>
+                <% if (currentPage > 1) { %>
+                    <a href="/admin?page=<%= currentPage - 1 %>" style="text-decoration: none;">
+                        <button style="padding: 8px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            &larr; Previous
+                        </button>
+                    </a>
+                <% } else { %>
+                    <button disabled style="padding: 8px 15px; background-color: #ccc; color: #666; border: none; border-radius: 4px; cursor: not-allowed;">
+                        &larr; Previous
+                    </button>
+                <% } %>
+            </div>
+
+            <span style="font-weight: bold; color: #555;">
+                Page <%= currentPage %> of <%= totalPages || 1 %>
+            </span>
+
+            <div>
+                <% if (currentPage < totalPages) { %>
+                    <a href="/admin?page=<%= currentPage + 1 %>" style="text-decoration: none;">
+                        <button style="padding: 8px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            Next &rarr;
+                        </button>
+                    </a>
+                <% } else { %>
+                    <button disabled style="padding: 8px 15px; background-color: #ccc; color: #666; border: none; border-radius: 4px; cursor: not-allowed;">
+                        Next &rarr;
+                    </button>
+                <% } %>
+            </div>
+        </div>
+
+        <h2 style="color: #dc3545;">⛔ Permanent Blacklist</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Domain</th>
+                    <th>Category</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (blacklist.length > 0) { %>
+                    <% blacklist.forEach(function(site) { %>
+                        <tr>
+                            <td><%= site.id %></td>
+                            <td><%= site.domain %></td>
+                            <td><%= site.category %></td>
+                            <td>
+                                <form action="/api/blacklist/remove" method="POST">
+                                    <input type="hidden" name="id" value="<%= site.id %>">
+                                    <button type="submit" class="btn-red">Unblock (Remove)</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }); %>
+                <% } else { %>
+                    <tr><td colspan="4" class="empty-msg">Blacklist is empty.</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+
+        <h2 style="color: #28a745;">✅ Safe Whitelist</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Domain</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (whitelist.length > 0) { %>
+                    <% whitelist.forEach(function(site) { %>
+                        <tr>
+                            <td><%= site.id %></td>
+                            <td><%= site.domain %></td>
+                            <td>
+                                <form action="/api/whitelist/remove" method="POST">
+                                    <input type="hidden" name="id" value="<%= site.id %>">
+                                    <button type="submit" class="btn-red">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }); %>
+                <% } else { %>
+                    <tr><td colspan="3" class="empty-msg">Whitelist is empty.</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+        
+        <br><br>
+        <div style="text-align: center;">
+            <a href="/admin/history" style="color: #007bff; text-decoration: none;">View Full Browsing History</a> | 
+            <a href="/admin/rules" style="color: #007bff; text-decoration: none;">Manage Keywords</a>
+        </div>
+        <br><br>
+    </div>
+</body>
+</html>

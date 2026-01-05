@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Site Blocked - Security Alert</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background-color: #f8d7da; color: #721c24; }
+        .container { background: white; max-width: 600px; margin: auto; padding: 30px; border: 1px solid #f5c6cb; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { font-size: 24px; margin-bottom: 10px; }
+        p { font-size: 18px; }
+        .details { font-weight: bold; margin-top: 20px; color: #333; }
+        .btn { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #dc3545; color: white; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚠️ ACCESS DENIED</h1>
+        <p>The website you are trying to visit has been flagged as harmful.</p>
+        
+        <div class="details">
+            <p>Reason: <span id="reason"><%= category %></span></p>
+            <p>Domain: <span id="domain"><%= domain %></span></p>
+        </div>
+
+        <p>This incident has been reported to the administrator.</p>
+        <a href="javascript:history.back()" class="btn">Go Back to Safety</a>
+    </div>
+</body>
+</html>

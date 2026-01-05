@@ -1,0 +1,39 @@
+Based on the provided images, this system is a web filtering and monitoring platform designed to protect elderly users (seniors) from online threats.
+
+System Functionality:
+
+    Target Users: "Seniors" (protected users) and "Admins" (monitors).
+
+    Primary Goal: To automatically detect and block access to harmful websites, specifically targeting scams, phishing, adult content, and malicious domains.
+
+Key Features:
+
+    Automated Detection & Categorization: The system does not rely solely on a manual blocklist. It uses detection rules and patterns to automatically identify and classify websites into categories (e.g., Adult Content, Scam/Fraud, Fake/Phishing).
+
+    Real-Time Blocking & Alerts: When a senior attempts to access a harmful site:
+
+        The site is blocked immediately.
+
+        The incident is recorded.
+
+        A real-time notification is sent to the Admin Dashboard containing the senior's name, the URL/Domain, the category, and the timestamp.
+
+    Reporting Dashboard: A dedicated view for "Newly Detected Threats" allows admins to see new scams or harmful sites identified by the system, tracking details like the number of access attempts and detection status.
+
+    Admin Controls:
+
+        Blacklist: Permanently block confirmed threats.
+
+        Whitelist: Unblock sites identified as false positives.
+
+        Update Label: Modify the category of a detected site (e.g., changing "Scam" to "Phishing").
+
+Operational Workflow:
+
+    Access Attempt: A senior tries to open a website.
+
+    System Scan: The system analyzes the site against its detection rules.
+
+    Action: If the site is harmful, it blocks access and logs the data.
+
+    Review: The admin views the alert and the "Newly Detected" dashboard to verify the threat or adjust settings.
